@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আজকের বাজার দর</title>
+<style>
+body{font-family:system-ui;margin:0;background:#f6f6f6}
+header{background:#16a34a;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.9}
+.search{padding:12px}
+.search input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;font-size:16px;box-sizing:border-box}
+.cats{display:flex;gap:8px;overflow:auto;padding:0 12px 12px}
+.cats button{border:0;background:#fff;padding:8px 14px;border-radius:20px;white-space:nowrap}
+.cats button.active{background:#16a34a;color:#fff}
+.list{padding:0 12px 20px;display:grid;gap:10px}
+.card{background:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.card b{font-size:17px}
+.card small{color:#666}
+.price{color:#16a34a;font-weight:800;font-size:18px;text-align:right}
+</style>
+</head>
+<body>
+<header><h1>🥦 আজকের বাজার দর</h1><p>শ্রীবরদী • প্রতিদিন আপডেট</p></header>
+<div class="search"><input id="search" placeholder="খুঁজুন... যেমন: আলু, মুরগি, ইলিশ"></div>
+<div class="cats" id="cats"></div>
+<div class="list" id="list">লোড হচ্ছে...</div>
+<script>
+let all=[], cat="সব";
+fetch("prices.json").then(r=>r.json()).then(d=>{
+  all=d; renderCats(); render();
+});
+function renderCats(){
+  let cats=["সব",...new Set(all.map(x=>x.cat))];
+  document.getElementById("cats").innerHTML=cats.map(c=>`<button onclick="setCat('${c}')" class="${c==cat?'active':''}">${c}</button>`).join("");
+}
+function setCat(c){cat=c;renderCats();render();}
+function render(){
+  let q=document.getElementById("search").value||"";
+  let f=all.filter(x=>(cat=="সব"||x.cat==cat)&&x.name.includes(q));
+  document.getElementById("list").innerHTML=f.map(x=>`<div class="card"><div><b>${x.name}</b><br><small>${x.cat} • ${x.unit}</small></div><div class="price">৳${x.price}</div></div>`).join("")||"কিছু পাওয়া যায়নি";
+}
+document.getElementById("search").addEventListener("input",render);
+</script>
+</body>
+</html>
