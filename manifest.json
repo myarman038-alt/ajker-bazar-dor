@@ -1,0 +1,16 @@
+{
+  "name": "আজকের বাজার দর - বাংলাদেশ",
+  "short_name": "বাজার দর",
+  "description": "সারা বাংলাদেশের প্রতিদিনের বাজার দর",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#16a34a",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/263/263115.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
