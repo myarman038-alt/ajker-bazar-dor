@@ -1,5 +1,5 @@
 [
-{"name":"আলু","cat":"সবজি","price":30,"unit":"কেজি","change":-2},
+{"name":"আলু","cat":"সবজি","price":৩৫,"unit":"কেজি","change":+৫},
 {"name":"পেঁয়াজ","cat":"সবজি","price":70,"unit":"কেজি","change":5},
 {"name":"রসুন","cat":"সবজি","price":180,"unit":"কেজি","change":0},
 {"name":"আদা","cat":"সবজি","price":220,"unit":"কেজি","change":10},
