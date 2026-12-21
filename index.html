@@ -1,14 +1,60 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>আজকের বাজার দর - বাংলাদেশ</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16a34a"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:sans-serif;background:#f0fdf4;padding:12px}header{background:#16a34a;color:#fff;padding:18px;border-radius:16px;text-align:center}header h1{font-size:22px}header p{font-size:13px;opacity:.9;margin-top:4px}.box{background:#fff;padding:12px;border-radius:14px;margin:12px 0;box-shadow:0 2px 8px #0001}input,select{width:100%;padding:12px;border:1.5px solid #ddd;border-radius:10px;font-size:16px;margin-top:8px;outline:none}.cats{display:flex;gap:8px;overflow:auto;padding:4px 0}.cats button{white-space:nowrap;border:1px solid #16a34a;background:#fff;color:#16a34a;padding:8px 14px;border-radius:20px}.cats button.on{background:#16a34a;color:#fff}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px #0001}.card b{font-size:17px}.card small{color:#666}.price{font-size:20px;font-weight:800;color:#16a34a;text-align:right}.up{color:#dc2626;font-size:12px}.down{color:#16a34a;font-size:12px}.foot{text-align:center;color:#888;font-size:12px;padding:12px}</style></head><body>
-<header><h1>🧺 আজকের বাজার দর</h1><p>সারা বাংলাদেশ • <span id="today"></span></p></header>
-<div class="box"><label>📍 তোমার জেলা বাছো</label><select id="dist"><option>ঢাকা</option><option>চট্টগ্রাম</option><option>খুলনা</option><option>রাজশাহী</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option><option>কুমিল্লা</option><option>যশোর</option><option>শেরপুর</option><option>শ্রীবরদী</option><option>অন্যান্য জেলা</option></select><input id="search" placeholder="🔍 খুঁজো... আলু, মাছ, চাল"></div>
-<div class="cats" id="cats"></div><div id="list">লোড হচ্ছে...</div><div class="foot">দাম প্রতিদিন আপডেট হয় • জাতীয় গড় দাম</div>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আজকের বাজার দর</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#eef7ee}
+header{background:#16a34a;color:#fff;padding:18px;text-align:center;border-radius:0 0 20px 20px}
+header h1{margin:0}header p{margin:5px 0 0;font-size:13px;opacity:.9}
+.wrap{padding:12px;max-width:700px;margin:auto}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;box-sizing:border-box}
+.pills{display:flex;gap:8px;overflow:auto;padding:12px 0}
+.pills button{padding:9px 18px;border:2px solid #16a34a;background:#fff;color:#16a34a;border-radius:25px;white-space:nowrap;font-weight:700}
+.pills button.on{background:#16a34a;color:#fff}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.card b{font-size:19px}.card small{color:#777}
+.price{font-size:23px;font-weight:800;color:#16a34a;text-align:right}
+.up{color:#dc2626;font-size:13px;text-align:right}.down{color:#16a34a;font-size:13px;text-align:right}.same{color:#777;font-size:13px;text-align:right}
+#msg{text-align:center;color:#666;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🧺 আজকের বাজার দর</h1><p id="date"></p><p>ঢাকার খুচরা বাজার অনুযায়ী • এলাকাভেদে কমবেশি হতে পারে</p></header>
+<div class="wrap">
+<input id="q" placeholder="🔍 খুঁজো... আলু, মাছ, চাল">
+<div class="pills" id="pills"></div>
+<div id="list"></div>
+<div id="msg">লোড হচ্ছে...</div>
+</div>
 <script>
+document.getElementById('date').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 let all=[],cat='সব';
-document.getElementById('today').textContent=new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
-fetch('prices.json').then(r=>r.json()).then(d=>{all=d;renderCats();render()});
-function renderCats(){let c=['সব',...new Set(all.map(x=>x.cat))];document.getElementById('cats').innerHTML=c.map(x=>`<button class="${x==cat?'on':''}" onclick="setCat('${x}')">${x}</button>`).join('')}
-function setCat(x){cat=x;renderCats();render()}
-document.getElementById('search').oninput=render;
-document.getElementById('dist').onchange=render;
-function render(){let q=document.getElementById('search').value.toLowerCase();let dist=document.getElementById('dist').value;let adj=dist=='ঢাকা'||dist=='চট্টগ্রাম'?1.05:dist=='শ্রীবরদী'||dist=='শেরপুর'?0.97:1;let f=all.filter(x=>(cat=='সব'||x.cat==cat)&&x.name.toLowerCase().includes(q));document.getElementById('list').innerHTML=f.map(x=>{let p=Math.round(x.price*adj);let ch=x.change>0?`<div class="up">▲ ৳${x.change}</div>`:x.change<0?`<div class="down">▼ ৳${Math.abs(x.change)}</div>`:`<div style="color:#999;font-size:12px">— স্থিতিশীল</div>`;return `<div class="card"><div><b>${x.name}</b><br><small>${x.cat} • ${x.unit} • ${dist}</small></div><div class="price">৳${p}${ch}</div></div>`}).join('')||'কিছু পাওয়া যায়নি'}
-</script></body></html>
+async function load(){
+ try{
+  let r=await fetch('prices.json?v='+Date.now());
+  all=await r.json();
+  drawPills();render();
+ }catch(e){document.getElementById('msg').textContent='লোড হয়নি';}
+}
+function drawPills(){
+ let cats=['সব',...new Set(all.map(x=>x.cat))];
+ document.getElementById('pills').innerHTML=cats.map(c=>'<button class="'+(c===cat?'on':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>').join('');
+}
+function setCat(c){cat=c;drawPills();render();}
+function render(){
+ let q=document.getElementById('q').value.trim();
+ let f=all.filter(x=>(cat==='সব'||x.cat===cat)&&(q===''||x.name.includes(q)));
+ document.getElementById('msg').style.display=f.length?'none':'block';
+ document.getElementById('msg').textContent=f.length?'':'কিছু পাওয়া যায়নি';
+ document.getElementById('list').innerHTML=f.map(x=>{
+  let ch=x.change>0?'<div class="up">▲ ৳'+x.change+'</div>':x.change<0?'<div class="down">▼ ৳'+Math.abs(x.change)+'</div>':'<div class="same">— স্থিতিশীল</div>';
+  return '<div class="card"><div><b>'+x.name+'</b><br><small>'+x.cat+' • '+x.unit+'</small></div><div><div class="price">৳'+x.price+'</div>'+ch+'</div></div>';
+ }).join('');
+}
+document.getElementById('q').addEventListener('input',render);
+load();
+</script>
+</body>
+</html>
