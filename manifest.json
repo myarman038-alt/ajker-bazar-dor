@@ -8,9 +8,10 @@
   "theme_color": "#16a34a",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/263/263115.png",
+      "src": "received_1903541297323459.jpeg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
