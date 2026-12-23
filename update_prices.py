@@ -10,6 +10,10 @@ except Exception as e:
 text = html.unescape(re.sub(r"<[^>]+>", " ", page))
 text = re.sub(r"\s+", " ", text)
 print("page size", len(text))
+i = text.find("পেঁয়াজ")
+print("SNIP", text[i-100:i+400] if i >= 0 else "no onion")
+i = text.find("চাল")
+print("SNIP2", text[i-100:i+400] if i >= 0 else "no rice")
 
 with open("prices.json", encoding="utf-8") as f:
     items = json.load(f)
