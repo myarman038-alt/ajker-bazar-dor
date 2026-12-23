@@ -95,3 +95,15 @@ for _name, _tpl, _price, _key in _EXTRA:
 with open("prices.json", "w", encoding="utf-8") as _f:
     _f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in _items) + "\n]\n")
 print("extra done")
+for _name, _key in [("মিষ্টি কুমড়া", r"মিষ্টি কুমড?়?া"),
+                    ("তেলাপিয়া মাছ", r"তেলাপিয?়?া")]:
+    _item = next((x for x in _items if x["name"] == _name), None)
+    _m = re.search(_key + r".{0,45}?:\s*([0-9]+)\s*-\s*([0-9]+)", _text) if _text else None
+    if _item and _m:
+        _val = (int(_m.group(1)) + int(_m.group(2))) // 2
+        _item["change"] = _val - _item["price"]
+        _item["price"] = _val
+        print(_name, "->", _val)
+with open("prices.json", "w", encoding="utf-8") as _f:
+    _f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in _items) + "\n]\n")
+print("fix done")
