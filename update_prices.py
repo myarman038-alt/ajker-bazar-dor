@@ -9,17 +9,15 @@ except Exception as e:
     print("fetch fail", e); raise SystemExit
 text = html.unescape(re.sub(r"<[^>]+>", " ", page))
 text = re.sub(r"\s+", " ", text)
+text = text.translate(str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789"))
 print("page size", len(text))
-i = text.find("পেঁয়াজ")
-print("SNIP", text[i-100:i+400] if i >= 0 else "no onion")
-i = text.find("চাল")
-print("SNIP2", text[i-100:i+400] if i >= 0 else "no rice")
 
 with open("prices.json", encoding="utf-8") as f:
     items = json.load(f)
 
 for item in items:
-    m = re.search(re.escape(item["name"]) + r"\s+([0-9][0-9,]*)", text)
+    pat = re.escape(item["name"]) + r"(?:\s*\([^)]*\))?\s+([0-9][0-9,]*)"
+    m = re.search(pat, text)
     new = int(m.group(1).replace(",", "")) if m else None
     if new and item["price"] * 0.3 < new < item["price"] * 3:
         item["change"] = new - item["price"]
