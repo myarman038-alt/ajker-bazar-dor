@@ -23,12 +23,14 @@ with open("prices.json", encoding="utf-8") as f:
 
 def find_price(item):
     names = [item["name"]] + ALIASES.get(item["name"], [])
-    base = re.sub(r"\s*\([^)]*\)", "", item["name"]).strip()
-    if base not in names:
-        names.append(base)
+    if not any(c.isdigit() for c in item["name"].translate(BN)):
+        base = re.sub(r"\s*\([^)]*\)", "", item["name"]).strip()
+        if base not in names:
+            names.append(base)
     for n in names:
         n = n.translate(BN)
-        pat = re.escape(n) + r"(?:\s*\([^)]*\))?\s+([0-9][0-9,]*)"
+        pat = (re.escape(n) +
+               r"(?:\s*\([^)]*\))?(?:\s*বোতল)?\s+([0-9][0-9,]*)")
         m = re.search(pat, text)
         if m:
             return int(m.group(1).replace(",", ""))
