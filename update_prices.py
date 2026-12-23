@@ -51,3 +51,47 @@ with open("prices.json", "w", encoding="utf-8") as f:
     f.write("[\n" + ",\n".join(
         json.dumps(x, ensure_ascii=False) for x in items) + "\n]\n")
 print("done")
+
+# --- extra items from DAM ---
+import html as _html
+_EXTRA = [
+    ("কাঁচা পেঁপে", "আলু", 35, r"কাঁচা পেঁপে"),
+    ("মিষ্টি কুমড়া", "আলু", 50, r"মিষ্টি কুম[ড়ড]া"),
+    ("লাউ", "আলু", 90, r"লাউ \(প্রতিটি\)"),
+    ("কাতল মাছ", "রুই মাছ", 360, r"কাতল"),
+    ("পাঙ্গাস মাছ", "রুই মাছ", 215, r"পাঙ্গাস"),
+    ("তেলাপিয়া মাছ", "রুই মাছ", 215, r"তেলাপি[য়য]া"),
+]
+try:
+    _req = urllib.request.Request("https://dam.dhakadiv.gov.bd/",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    _page = urllib.request.urlopen(_req, timeout=30).read().decode("utf-8", "ignore")
+    _text = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", _page))).translate(BN)
+    print("site2 size", len(_text))
+except Exception as _e:
+    _text = ""
+    print("site2 fail", _e)
+
+with open("prices.json", encoding="utf-8") as _f:
+    _items = json.load(_f)
+_names = [x["name"] for x in _items]
+for _name, _tpl, _price, _key in _EXTRA:
+    if _name not in _names:
+        _base = next((x for x in _items if x["name"] == _tpl), _items[0])
+        _new = dict(_base)
+        _new.update(name=_name, price=_price, change=0)
+        if _name == "লাউ" and "unit" in _new:
+            _new["unit"] = "প্রতিটি"
+        _items.append(_new)
+        print("added", _name)
+    _item = next(x for x in _items if x["name"] == _name)
+    _m = re.search(_key + r".{0,45}?:\s*([0-9]+)\s*-\s*([0-9]+)", _text) if _text else None
+    if _m:
+        _val = (int(_m.group(1)) + int(_m.group(2))) // 2
+        if _item["price"] * 0.3 < _val < _item["price"] * 3:
+            _item["change"] = _val - _item["price"]
+            _item["price"] = _val
+            print(_name, "->", _val)
+with open("prices.json", "w", encoding="utf-8") as _f:
+    _f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in _items) + "\n]\n")
+print("extra done")
