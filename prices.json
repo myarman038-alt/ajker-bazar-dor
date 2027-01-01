@@ -29,7 +29,7 @@
 {"name": "রসুন (আমদানি করা)", "cat": "সবজি", "unit": "কেজি", "price": 150, "change": 0},
 {"name": "আদা (দেশি)", "cat": "সবজি", "unit": "কেজি", "price": 140, "change": 0},
 {"name": "আদা (আমদানি করা)", "cat": "সবজি", "unit": "কেজি", "price": 120, "change": 0},
-{"name": "কাঁচা মরিচ", "cat": "সবজি", "unit": "কেজি", "price": 100, "change": 0},
+{"name": "কাঁচা মরিচ", "cat": "সবজি", "unit": "কেজি", "price": 80, "change": -20},
 {"name": "বেগুন", "cat": "সবজি", "unit": "কেজি", "price": 100, "change": 0},
 {"name": "শসা", "cat": "সবজি", "unit": "কেজি", "price": 60, "change": 0},
 {"name": "লেবু", "cat": "সবজি", "unit": "হালি", "price": 20, "change": 0},
